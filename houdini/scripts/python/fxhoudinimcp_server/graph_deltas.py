@@ -119,7 +119,7 @@ def struktur_signatur(container_pfad):
         except Exception:
             zeilen.append("LESEFEHLER:" + knoten.path())
     inhalt = "\n".join(zeilen).encode("utf-8")
-    return hashlib.sha1(inhak).hexdigest()[:16]
+    return hashlib.sha1(inhalt).hexdigest()[:16]
 
 
 def _diff_lesbare_aenderungen(alte_struktur, neue_struktur):
