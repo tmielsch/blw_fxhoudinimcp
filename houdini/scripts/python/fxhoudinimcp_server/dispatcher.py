@@ -351,4 +351,19 @@ def dispatch(command: str, params: dict[str, Any]) -> dict[str, Any]:
         }
 
     result["timing_ms"] = round((time.time() - start_time) * 1000, 2)
+
+    # Graph-Delta-Hook (LLM-Graph Live-Mirror, Fork-Erweiterung 2026-12-16):
+    # Nach JEDEM Kommando die offenen Graph-Deltas einsammeln und an der
+    # Antwort mitgeben. Liefern tut graph_deltas.take_if_dirty(), das nur
+    # dann etwas schreibt, wenn sich die Struktur seit dem letzten Lauf
+    # geaendert hat (Event-Callback-Markierung + Struktur-Signatur-Vergleich).
+    # Ein Fehler hier darf den Dispatch NIE fallen: alles in try/except.
+    try:
+        from fxhoudinimcp_server import graph_deltas
+        offene_deltas = graph_deltas.take_if_dirty()
+        if offene_deltas:
+            result["graph_deltas"] = offene_deltas
+    except Exception as _delta_exc:  # noqa: BLE001
+        logger.debug("graph_deltas hook failed: %s", _delta_exc)
+
     return result
